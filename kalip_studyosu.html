@@ -3804,8 +3804,16 @@
       const backX0 = (backExt + qHip + 2) / 2 + (child ? 0.5 : 1.0);
       const kOut0 = backX0 + hemHalf + kneeOff, kIn0 = backX0 - hemHalf - kneeOff;
       const hipSideX = backExt + qHip + 2;
-      let kOut = solveMonotone(k => -edgeSum(backNodesFor(k, kIn0), outIdx), -frontOut, kOut0 - 14, Math.min(hipSideX - 0.5, kOut0 + 10));
-      let kIn = solveMonotone(k => edgeSum(backNodesFor(kOut, k), inIdx), frontIn - (child ? 0.5 : 0.7), Math.max(0.5, kIn0 - 10), kIn0 + 10);
+      let kOut, kIn;
+      if (legging) {
+        // Tayt: tüp bacak. Arka diz genişliği ön dizle aynı (toplam diz çevresi = ön + arka); çözücü ön/arka genişlikleri 2 katına çıkarıp bacağı bozuyordu
+        const hkn = hemHalf + fKneeExtra;
+        const hk = solveMonotone(h => edgeSum(backNodesFor(backX0 + h, backX0 - h), inIdx), frontIn - (child ? 0.3 : 0.4), Math.max(hemHalf + 0.2, hkn - 2.5), hkn + 2.5);
+        kOut = backX0 + hk; kIn = backX0 - hk;
+      } else {
+        kOut = solveMonotone(k => -edgeSum(backNodesFor(k, kIn0), outIdx), -frontOut, kOut0 - 14, Math.min(hipSideX - 0.5, kOut0 + 10));
+        kIn = solveMonotone(k => edgeSum(backNodesFor(kOut, k), inIdx), frontIn - (child ? 0.5 : 0.7), Math.max(0.5, kIn0 - 10), kIn0 + 10);
+      }
       const minHalf = hemHalf + kneeOff;
       if ((kOut - kIn) / 2 < minHalf) {
         const c = (kOut + kIn) / 2;
@@ -5328,7 +5336,8 @@
       if (pf && pb && pf.edges && pb.edges) {
         diffCheck('Dış Bacak (Ön / Arka)', S(pf, pf.edges.outseam), S(pb, pb.edges.outseam), garmentType === 'leggings' ? 2.0 : 0.6);
         const di = S(pf, pf.edges.inseam) - S(pb, pb.edges.inseam);
-        add(di >= -0.3 && di <= 1.5, 'İç Bacak (Ön − Arka)', `${di.toFixed(1)} cm (hedef 0…1.5)`);
+        const diLo = garmentType === 'leggings' ? -1.2 : -0.3; // tayt: ≥%15 esnek örme arka ağ derinliğini (1,2 cm) taşır
+        add(di >= diLo && di <= 1.5, 'İç Bacak (Ön − Arka)', `${di.toFixed(1)} cm (hedef ${diLo === -0.3 ? '0' : diLo}…1.5)`);
         const wb = get('waistband');
         if (wb) {
           const dw = (pb.darts || []).reduce((a, d) => a + Math.hypot(d.p2.x - d.p1.x, d.p2.y - d.p1.y), 0);
