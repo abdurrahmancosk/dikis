@@ -11,7 +11,11 @@
   <style>
     /* Ekranda sayfa yüksekliği pencereye sabitlenir; paneller kendi içinde kaydırılır (aksi halde sol panel uzadıkça
        çizim alanı ekrandan taşıyor ve "Sığdır" parçaları ekran dışında bırakıyordu). Yazdırmada serbest. */
-    @media screen { body { height: 100vh; height: 100dvh; overflow: hidden; } }
+    /* Geniş ekranda sayfa görünüme sabit (paneller kendi içinde kayar); dar ekranda sayfa normal kayar */
+    @media screen and (min-width: 1024px) { body { height: 100vh; height: 100dvh; overflow: hidden; } }
+    .tabnav { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .tabnav::-webkit-scrollbar { display: none; }
+    .tabnav .tab-btn { white-space: nowrap; flex-shrink: 0; }
     * { box-sizing: border-box; }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -70,7 +74,7 @@
     </div>
 
     <!-- Main Mode Tabs -->
-    <nav class="flex items-center bg-slate-800/80 p-1 rounded-lg border border-slate-700/60" role="tablist">
+    <nav class="tabnav flex items-center bg-slate-800/80 p-1 rounded-lg border border-slate-700/60" role="tablist">
       <button id="tab-btn-measure" onclick="switchTab('measure')" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition text-slate-300 hover:text-white">
         <i data-lucide="accessibility" class="w-3.5 h-3.5"></i>
         <span>Vücut Ölçüleri & Rehber</span>
@@ -1576,6 +1580,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           btn.classList.add('text-slate-300');
         }
       });
+      try { document.getElementById(`tab-btn-${tab}`).scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* eski tarayıcı */ }
       if (tab === 'cad') { resizeCAD(); renderAllCAD(); }
       if (tab === 'export') { renderExportPreview(); }
       if (tab === 'measure') { syncInputsFromCAD(); }
