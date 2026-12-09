@@ -204,6 +204,17 @@
     </div>
   </div>
 
+  <!-- MODAL: PROVA (MUSLIN) REHBERİ -->
+  <div id="fitguide-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white">Prova (Muslin) Rehberi</h2>
+        <button onclick="document.getElementById('fitguide-modal').classList.add('hidden')" class="px-2 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="fitguide-body" class="p-4 overflow-y-auto space-y-3 text-xs text-slate-200"></div>
+    </div>
+  </div>
+
   <!-- MODAL: KALIP DOĞRULAMA RAPORU -->
   <div id="audit-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -239,6 +250,7 @@
             <button onclick="syncInputsFromCAD()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium">
               Mevcut Kalıptan Çek
             </button>
+            <button onclick="openFitGuide()" class="px-3 py-1.5 rounded-lg bg-amber-700/80 hover:bg-amber-600 text-white border border-amber-600 text-xs font-medium">Prova (Muslin) Rehberi</button>
             <button onclick="applyAllMeasurementsToCAD()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20">
               <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
               <span>Ölçüleri Kalıba Aktar & Çiz</span>
@@ -246,6 +258,35 @@
           </div>
         </div>
 
+        <!-- Kendi Ölçülerim: grup, başlangıç bedeni, profil -->
+        <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-end gap-2.5 text-[11px]">
+            <div>
+              <label class="text-slate-400 block mb-0.5">Kimin için? (kalıp sistemi)</label>
+              <select id="pf-group" onchange="onProfileGroupChange(this.value)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white">
+                <option value="men">Erkek</option><option value="women">Kadın</option><option value="boys">Erkek Çocuk</option><option value="girls">Kız Çocuk</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-0.5">Standart bedenden başla</label>
+              <select id="pf-start" onchange="startFromSize(this.value)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white"></select>
+            </div>
+            <button onclick="clearBodyMeasures()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Kutuları Temizle</button>
+            <div class="flex-1"></div>
+            <div>
+              <label class="text-slate-400 block mb-0.5">Profil</label>
+              <div class="flex gap-1.5">
+                <input id="pf-name" placeholder="İsim (ör. Ali – erkek)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white w-40" />
+                <button onclick="saveProfile()" class="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white">Kaydet</button>
+                <select id="pf-list" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white max-w-[9rem]"></select>
+                <button onclick="loadProfile()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Yükle</button>
+                <button onclick="deleteProfile()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-rose-900/60 border border-slate-700 text-slate-300">Sil</button>
+              </div>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500">Göğüs, bel ve kalça zorunludur. Boş bıraktığınız diğer ölçüler en yakın standart bedenin oranlarından <b class="text-amber-300">tahmin</b> edilir ve kalıp panelinde "Tahmini Ölçüler" olarak işaretlenir. Mümkünse hepsini ölçün; tahmin yalnızca başlangıç içindir.</p>
+        </div>
+        <div id="measure-warnings" class="space-y-1.5"></div>
         <div id="measure-cards-container" class="space-y-4"></div>
       </div>
     </section>
@@ -5376,6 +5417,7 @@
         const hipG = 2 * ((pf.nodes[2].x - pf.nodes[0].x) + (pb.nodes[2].x - pb.nodes[pb.nodes.length - 1].x));
         add(true, 'Giysi Bolluğu', `kalça +${(hipG - m.rawHip).toFixed(1)} cm`);
       }
+      if (state.estimatedMeasures && state.estimatedMeasures.length && document.getElementById('active-size-badge').textContent === 'Kişisel Ölçü') add(true, 'Tahmini Ölçüler', state.estimatedMeasures.join(', '));
       const sum = state.materialSummary;
       add(true, 'Kumaş & Dikiş Payı', `${fab.seamAllowance} cm • %${fab.stretchPct} esneme`);
       if (sum) add(true, 'Pastal Verimi', `%${Math.round(100 * sum.areaM2 / Math.max(0.01, sum.fabricM * state.fabricWidth / 100))}`);
@@ -6957,7 +6999,7 @@
             svg: '<line x1="80" y1="60" x2="54" y2="68" stroke="#f59e0b" stroke-width="3.2"/><circle cx="80" cy="60" r="3" fill="#38bdf8"/><circle cx="54" cy="68" r="3" fill="#38bdf8"/><text x="58" y="55" fill="#f59e0b" font-size="9" text-anchor="middle" font-weight="bold">OMUZ</text>'
           },
           {
-            id: 'acrossBack', cadId: null, label: 'Sırt Genişliği (Omuzdan Omuza)', def: 46,
+            id: 'acrossBack', cadId: null, note: 'Bilgi amaçlı: şimdilik kalıpta kullanılmaz', label: 'Sırt Genişliği (Omuzdan Omuza)', def: 46,
             desc: 'Arka görünümden sol omuz başı kemiğinden sağ omuz başı kemiğine, ense kökünün biraz altından hafifçe kavis vererek ölçün.',
             tip: 'Ölçüm sırasında kollar yanlarda serbest durmalı, omuzlar öne bükülmemelidir.',
             svg: '<path d="M234,68 Q270,74 306,68" fill="none" stroke="#f59e0b" stroke-width="3"/><circle cx="234" cy="68" r="3" fill="#38bdf8"/><circle cx="306" cy="68" r="3" fill="#38bdf8"/><text x="270" y="60" fill="#f59e0b" font-size="9" text-anchor="middle" font-weight="bold">SIRT GENİŞLİĞİ</text>'
@@ -6969,13 +7011,13 @@
             svg: '<line x1="270" y1="60" x2="270" y2="132" stroke="#f59e0b" stroke-width="3"/><line x1="242" y1="132" x2="298" y2="132" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,2"/><text x="270" y="102" fill="#f59e0b" font-size="9" text-anchor="middle" font-weight="bold">ARKA BEL</text>'
           },
           {
-            id: 'frontLen', cadId: null, label: 'Ön Bel Uzunluğu', def: 47,
+            id: 'frontLen', cadId: null, note: 'Bilgi amaçlı: şimdilik kalıpta kullanılmaz', label: 'Ön Bel Uzunluğu', def: 47,
             desc: 'Boyun-omuz birleşim noktasından başlayıp göğsün en yüksek noktasının üzerinden geçerek bel hattına kadar dikey ölçün.',
             tip: 'Kadınlarda göğüs çıkıntısı nedeniyle ön bel uzunluğu genellikle arka belden 2–4 cm daha uzundur.',
             svg: '<line x1="80" y1="60" x2="78" y2="132" stroke="#f59e0b" stroke-width="3"/><line x1="62" y1="132" x2="118" y2="132" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,2"/><text x="54" y="102" fill="#f59e0b" font-size="9" text-anchor="middle" font-weight="bold">ÖN BEL</text>'
           },
           {
-            id: 'bustDepth', cadId: null, label: 'Göğüs Düşüklüğü (Kadın)', def: 26,
+            id: 'bustDepth', cadId: null, note: 'Bilgi amaçlı: şimdilik kalıpta kullanılmaz', label: 'Göğüs Düşüklüğü (Kadın)', def: 26,
             desc: 'Omuz-boyun birleşim noktasından göğüs ucuna (en yüksek noktaya) kadar olan mesafeyi ölçün.',
             tip: 'Kadın kalıplarında göğüs pensinin ucunu doğru konumlandırmak için kullanılır; erkek ve çocukta gerekmez.',
             svg: '<line x1="80" y1="60" x2="77" y2="96" stroke="#f59e0b" stroke-width="3"/><circle cx="77" cy="96" r="3.5" fill="#38bdf8"/><text x="52" y="84" fill="#f59e0b" font-size="9" text-anchor="middle" font-weight="bold">GÖĞÜS UCU</text>'
@@ -7015,7 +7057,7 @@
             svg: '<line x1="124" y1="132" x2="122" y2="295" stroke="#f59e0b" stroke-width="3"/><text x="144" y="215" fill="#f59e0b" font-size="9" text-anchor="middle" font-weight="bold">DIŞ BACAK</text>'
           },
           {
-            id: 'inseam', cadId: null, label: 'İç Bacak Boyu', def: 78,
+            id: 'inseam', cadId: null, note: 'Kontrol amaçlı: dış bacak ile tutarlılığı denetler', label: 'İç Bacak Boyu', def: 78,
             desc: 'Bacak arasının en üst noktasından (ağ yerinden) iç bacak hattı boyunca ayak bileğine kadar dikey ölçün.',
             tip: 'İç bacak arasına ince bir kitap sıkıştırıp kitabın üst kenarından yere kadar ölçmek en hatasız yöntemdir.',
             svg: '<line x1="90" y1="185" x2="106" y2="295" stroke="#f59e0b" stroke-width="3"/><text x="90" y="245" fill="#f59e0b" font-size="9" text-anchor="middle" font-weight="bold">İÇ BACAK</text>'
@@ -7053,10 +7095,11 @@
           card.innerHTML = `
             <div class="flex items-center justify-between mb-1">
               <label class="text-[11px] font-medium text-slate-200 cursor-pointer">${item.label}</label>
+              ${item.note ? `<span class="text-[9px] text-slate-500 italic ml-1" title="${item.note}">(${item.note.split(':')[0].toLowerCase()})</span>` : ''}
               <i data-lucide="help-circle" class="w-3.5 h-3.5 text-slate-500"></i>
             </div>
             <div class="flex items-center gap-1.5">
-              <input type="number" id="bm-${item.id}" value="${item.def}" step="0.5" min="5" max="240"
+              <input type="number" id="bm-${item.id}" value="${item.def}" placeholder="boş = tahmin" step="0.5" min="5" max="240"
                 onfocus="showBodyGuide('${item.id}')"
                 oninput="onBodyPlatformInput('${item.id}', this.value)"
                 class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded px-2 py-1 text-xs text-white mono focus:outline-none" />
@@ -7087,6 +7130,7 @@
     }
 
     function onBodyPlatformInput(id, val) {
+      if (typeof renderMeasureWarnings === 'function') renderMeasureWarnings();
       const v = parseFloat(val);
       if (isNaN(v)) return;
       BODY_GUIDE_CATEGORIES.forEach(c => {
@@ -7111,6 +7155,20 @@
     }
 
     function applyAllMeasurementsToCAD() {
+      const chk = validateBodyMeasures();
+      renderMeasureWarnings();
+      if (chk.errors.length) { showToast(chk.errors[0], 'warn'); return; }
+      if (chk.warnings.length && !confirm('Ölçülerde şu uyarılar var:\n\n• ' + chk.warnings.join('\n• ') + '\n\nYine de kalıba aktarılsın mı?')) return;
+      // Boş bırakılan ölçüleri tahminle doldur ve işaretle
+      const est = [];
+      Object.entries(BODY_TABLE_FIELD).forEach(([id, f]) => {
+        const el = document.getElementById('bm-' + id);
+        if (el && el.value === '') {
+          const e = estimateFromTable(f, chk.values.bust);
+          if (e !== null) { el.value = Math.round(e * 2) / 2; est.push(BODY_LABEL[id]); }
+        }
+      });
+      state.estimatedMeasures = est;
       BODY_GUIDE_CATEGORIES.forEach(c => {
         c.items.forEach(item => {
           if (item.cadId) {
@@ -7124,7 +7182,193 @@
       regeneratePattern(true);
       switchTab('cad');
       setTimeout(fitCAD, 60);
-      showToast('Tüm vücut ölçüleri kalıba aktarıldı ve çizim güncellendi!', 'success');
+      showToast(est.length ? `Ölçüler aktarıldı. TAHMİN edilenler: ${est.join(', ')}.` : 'Tüm vücut ölçüleri kalıba aktarıldı ve çizim güncellendi!', est.length ? 'warn' : 'success');
+    }
+
+    // =========================================================================
+    // KENDİ ÖLÇÜLERİM: grup, standart bedenden başlama, profil, doğrulama, tahmin, prova rehberi
+    // =========================================================================
+    const PROFILE_KEY = 'kalipStudyoProfiller';
+    // alan → [vücut ölçü kartı id, beden tablosu alanı]
+    const BODY_TABLE_FIELD = { bust: 'bust', waist: 'waist', hip: 'hip', neck: 'neck', shoulder: 'shoulder', backLen: 'backLen', sleeveLen: 'sleeveLen', bicep: 'bicep', wrist: 'wrist', outseam: 'outseam', rise: 'rise', garmentLen: 'length' };
+    const BODY_LABEL = {}; BODY_GUIDE_CATEGORIES.forEach(c => c.items.forEach(i => { BODY_LABEL[i.id] = i.label; }));
+    const BODY_REQUIRED = ['bust', 'waist', 'hip'];
+
+    function bodyVal(id) {
+      const el = document.getElementById('bm-' + id);
+      if (!el || el.value === '') return NaN;
+      return parseFloat(el.value);
+    }
+
+    function refreshStartSizeSelect() {
+      const sel = document.getElementById('pf-start');
+      if (!sel) return;
+      const map = getActiveSizeMap();
+      sel.innerHTML = '<option value="">— seçin —</option>' + Object.entries(map).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+      const g = document.getElementById('pf-group');
+      if (g) g.value = currentSizeGroup;
+    }
+
+    function onProfileGroupChange(grp) {
+      updateSizeGroupUI(grp);
+      refreshStartSizeSelect();
+      renderMeasureWarnings();
+    }
+
+    function startFromSize(key) {
+      const p = getActiveSizeMap()[key];
+      if (!p) return;
+      Object.entries(BODY_TABLE_FIELD).forEach(([id, f]) => {
+        const el = document.getElementById('bm-' + id);
+        if (el && p[f] !== undefined) { el.value = p[f]; onBodyPlatformInput(id, el.value); }
+      });
+      const inseam = document.getElementById('bm-inseam'); if (inseam) inseam.value = '';
+      renderMeasureWarnings();
+      showToast(`${p.label} standart ölçüleri kutulara dolduruldu; kendi ölçülerinizle değiştirin.`, 'info');
+    }
+
+    function clearBodyMeasures() {
+      BODY_GUIDE_CATEGORIES.forEach(c => c.items.forEach(i => { const el = document.getElementById('bm-' + i.id); if (el) el.value = ''; }));
+      renderMeasureWarnings();
+    }
+
+    // ---- Profiller (tarayıcı yerel depolaması) ----
+    function getProfiles() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '[]'); } catch (e) { return []; } }
+    function setProfiles(list) { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(list)); } catch (e) { showToast('Profil kaydedilemedi (tarayıcı depolaması kapalı).', 'warn'); } }
+    function refreshProfileList() {
+      const sel = document.getElementById('pf-list');
+      if (!sel) return;
+      const groupName = { men: 'Erkek', women: 'Kadın', boys: 'E.Çocuk', girls: 'K.Çocuk' };
+      sel.innerHTML = getProfiles().map((p, i) => `<option value="${i}">${escXml(p.name)} (${groupName[p.group] || ''})</option>`).join('') || '<option value="">kayıtlı profil yok</option>';
+    }
+    function saveProfile() {
+      const name = (document.getElementById('pf-name').value || '').trim();
+      if (!name) { showToast('Profile bir isim verin.', 'warn'); return; }
+      const values = {};
+      BODY_GUIDE_CATEGORIES.forEach(c => c.items.forEach(i => { const el = document.getElementById('bm-' + i.id); if (el) values[i.id] = el.value; }));
+      const list = getProfiles().filter(p => p.name !== name);
+      list.push({ name, group: currentSizeGroup, values, savedAt: new Date().toISOString() });
+      setProfiles(list); refreshProfileList();
+      showToast(`"${name}" profili kaydedildi.`, 'success');
+    }
+    function loadProfile() {
+      const p = getProfiles()[parseInt(document.getElementById('pf-list').value)];
+      if (!p) return;
+      updateSizeGroupUI(p.group); refreshStartSizeSelect();
+      Object.entries(p.values).forEach(([id, v]) => { const el = document.getElementById('bm-' + id); if (el) { el.value = v; if (v !== '') onBodyPlatformInput(id, v); } });
+      document.getElementById('pf-name').value = p.name;
+      renderMeasureWarnings();
+      showToast(`"${p.name}" profili yüklendi.`, 'success');
+    }
+    function deleteProfile() {
+      const list = getProfiles(), i = parseInt(document.getElementById('pf-list').value);
+      if (!list[i]) return;
+      const nm = list[i].name; list.splice(i, 1); setProfiles(list); refreshProfileList();
+      showToast(`"${nm}" profili silindi.`, 'info');
+    }
+
+    // ---- Doğrulama: aralık + oran + tutarlılık ----
+    // errors: kalıba aktarmayı engeller (imkânsız/eksik değer); warnings: kullanıcıya sorulur ama engellemez
+    function validateBodyMeasures() {
+      const errors = [], warnings = [];
+      const map = getActiveSizeMap();
+      const rows = Object.values(map);
+      const v = {}; Object.keys(BODY_LABEL).forEach(id => { v[id] = bodyVal(id); });
+      BODY_REQUIRED.forEach(id => { if (isNaN(v[id])) errors.push(`${BODY_LABEL[id]} zorunlu: kalıp bu ölçü olmadan çizilemez.`); });
+      Object.entries(BODY_TABLE_FIELD).forEach(([id, f]) => {
+        const x = v[id]; if (isNaN(x)) return;
+        const vals = rows.map(r => r[f]).filter(a => a !== undefined);
+        const lo = Math.min(...vals), hi = Math.max(...vals);
+        if (x <= 0) errors.push(`${BODY_LABEL[id]}: 0 veya negatif olamaz.`);
+        else if (x < lo * 0.6 || x > hi * 1.6) errors.push(`${BODY_LABEL[id]} (${x} cm) bu beden grubu için imkânsız görünüyor (beklenen ≈ ${lo}–${hi} cm). Birim ve grubu kontrol edin.`);
+        else if (x < lo * 0.8 || x > hi * 1.25) warnings.push(`${BODY_LABEL[id]} (${x} cm) standart aralığın (${lo}–${hi} cm) dışında. Doğru ölçtüğünüzden emin olun.`);
+      });
+      const ratio = (a, b, lo, hi, msg) => { if (!isNaN(v[a]) && !isNaN(v[b]) && v[b] > 0) { const r = v[a] / v[b]; if (r < lo || r > hi) warnings.push(msg(r)); } };
+      if (!isNaN(v.hip) && !isNaN(v.waist) && v.hip < v.waist - 4) warnings.push(`Kalça (${v.hip}) belden (${v.waist}) belirgin küçük. Gerçekten böyle mi, yoksa iki ölçü karışmış olabilir mi?`);
+      if (!isNaN(v.bust) && !isNaN(v.waist) && v.waist > v.bust + 25) warnings.push(`Bel (${v.waist}) göğüsten (${v.bust}) 25 cm'den fazla büyük; ölçüleri kontrol edin.`);
+      ratio('neck', 'bust', 0.30, 0.55, r => `Boyun/göğüs oranı %${Math.round(r * 100)} (tipik %35–45). Boyun veya göğüs ölçüsünü kontrol edin.`);
+      ratio('bicep', 'bust', 0.24, 0.45, r => `Pazu/göğüs oranı %${Math.round(r * 100)} (tipik %28–38). Pazu veya göğüs ölçüsünü kontrol edin.`);
+      ratio('wrist', 'bicep', 0.38, 0.70, r => `Bilek/pazu oranı %${Math.round(r * 100)} (tipik %45–60). Bilek veya pazu ölçüsünü kontrol edin.`);
+      ratio('backLen', 'height', 0.22, 0.30, r => `Arka bel uzunluğu/boy oranı %${Math.round(r * 100)} (tipik %24–28). Arka bel boyunu kontrol edin.`);
+      ratio('sleeveLen', 'height', 0.33, 0.42, r => `Kol boyu/boy oranı %${Math.round(r * 100)} (tipik %35–39). Kol boyunu kontrol edin.`);
+      if (!isNaN(v.inseam) && !isNaN(v.outseam) && !isNaN(v.rise)) {
+        const d = v.outseam - (v.rise + v.inseam);
+        if (Math.abs(d) > 5) warnings.push(`Dış bacak (${v.outseam}) ≈ oturuş yüksekliği (${v.rise}) + iç bacak (${v.inseam}) olmalı; fark ${d.toFixed(1)} cm. Üçünden biri hatalı olabilir.`);
+      }
+      return { errors, warnings, values: v };
+    }
+
+    function renderMeasureWarnings() {
+      const box = document.getElementById('measure-warnings');
+      if (!box) return;
+      const r = validateBodyMeasures();
+      const blank = Object.keys(BODY_TABLE_FIELD).filter(id => isNaN(bodyVal(id)) && !BODY_REQUIRED.includes(id)).map(id => BODY_LABEL[id]);
+      const row = (cls, txt) => `<div class="text-[11px] px-2.5 py-1.5 rounded border ${cls}">${escXml(txt)}</div>`;
+      box.innerHTML = [
+        ...r.errors.map(t => row('border-rose-500/50 bg-rose-950/40 text-rose-200', '✕ ' + t)),
+        ...r.warnings.map(t => row('border-amber-500/40 bg-amber-950/30 text-amber-200', '⚠ ' + t)),
+        blank.length ? row('border-slate-600 bg-slate-800/60 text-slate-300', 'Boş bırakılanlar tahminle doldurulacak: ' + blank.join(', ')) : ''
+      ].join('');
+    }
+
+    // Boş ölçü tahmini: kullanıcının göğüs çevresine göre en yakın standart bedenlerin değerleri arasında doğrusal ara değer
+    function estimateFromTable(field, bust) {
+      const rows = Object.values(getActiveSizeMap()).filter(p => p[field] !== undefined).sort((a, b) => a.bust - b.bust);
+      if (!rows.length) return null;
+      if (bust <= rows[0].bust) return rows[0][field];
+      for (let i = 0; i < rows.length - 1; i++) {
+        if (bust <= rows[i + 1].bust) {
+          const t = (bust - rows[i].bust) / (rows[i + 1].bust - rows[i].bust);
+          return rows[i][field] + (rows[i + 1][field] - rows[i][field]) * t;
+        }
+      }
+      return rows[rows.length - 1][field];
+    }
+
+    // ---- Prova (muslin) rehberi ----
+    function openFitGuide() {
+      const t = currentType();
+      const kind = ['shirt', 'shirtdress', 'tshirt', 'polo', 'bodice', 'raglan', 'hoodie', 'cardigan'].includes(t) ? 'top'
+        : (['pants', 'shorts', 'jogger', 'leggings', 'culottes', 'jumpsuit'].includes(t) ? 'bottom'
+          : (['jacket', 'coat', 'trench', 'parka', 'bomber', 'vest', 'cape'].includes(t) ? 'outer' : 'general'));
+      const common = [
+        'Asıl kumaşı kesmeden önce ucuz, benzer ağırlıkta bir pamuklu (muslin / astarlık) ile kalıbı bir kez dikin.',
+        'Kalıptaki dikiş paylarını muslin üzerinde de bırakın; omuz ve yan dikişleri iğne yerine ince teyelle birleştirin ki kolay sökülsün.',
+        'Prova sırasında kalıbın çizilen denge çizgilerini (göğüs, bel, kalça, ön/arka orta) kalemle işaretleyin; yere paralel durup durmadıklarına bakın.',
+        'Sorunu bulduğunuzda kalıpta tek bir ölçüyü değiştirip yeniden çizin; aynı anda birden çok şeyi değiştirmeyin.'
+      ];
+      const checks = {
+        top: [
+          ['Yaka / boyun', 'Boyun çevresi ve yaka açıklığı: iki parmak girmeli, yaka boğmamalı ve kusmamalı.', 'Boyun'],
+          ['Omuz dikişi', 'Omuz başının tam üstünde durmalı; öne veya arkaya kaçıyorsa omuz eğimi/omuz boyu ayarlanır.', 'Omuz, omuz eğimi'],
+          ['Göğüs & sırt', 'Kolları öne uzatınca sırt gergin olmamalı; göğüste yatay kırışık = dar, düşey kırışık = bol.', 'Göğüs, bolluk'],
+          ['Kol evi & kol', 'Kol evi koltuk altını kesmemeli; kol başı düz ve buruşuksuz oturmalı; kolu kaldırınca gövde fazla yukarı çıkmamalı.', 'Pazu, göğüs, kol boyu'],
+          ['Boy', 'Etek ucu yere paralel, ön–arka boy dengeli olmalı.', 'Ürün boyu, arka bel']
+        ],
+        bottom: [
+          ['Bel', 'Bel hattı yere paralel; kemer sıkmamalı, bir parmak boşluk olmalı.', 'Bel'],
+          ['Ağ derinliği', 'Oturunca arkadan sıkmamalı, ayakta dururken ağ sarkmamalı. Bu en kritik kontroldür.', 'Oturuş yüksekliği'],
+          ['Kalça & uyluk', 'Kalçada yatay gerilme çizgisi = dar; sarkan kıvrımlar = bol.', 'Kalça, bolluk'],
+          ['Yan dikiş', 'Yan dikiş bacağı ortadan ikiye bölmeli; öne veya arkaya dönüyorsa kalıp dengesi bozuktur.', 'Kalça, dış bacak'],
+          ['Paça', 'Paça ayakkabıya göre kırılma yapmalı (klasik pantolonda hafif tek kırılma).', 'Dış bacak']
+        ],
+        outer: [
+          ['Denge', 'Ceket/mont ön–arka eşit boyda durmalı; ön kapanış açılıyorsa ön boy veya omuz eğimi düzeltilir.', 'Omuz, sırt boyu'],
+          ['Yaka', 'Yaka ayağı boyuna yapışmalı, arkadan boşluk bırakmamalı.', 'Boyun'],
+          ['Omuz & kol', 'Omuz başı dikişi kolun başlangıcında; kol dik durmalı, öne bükülmemeli, kol ağzı bilek kemiğini örtmeli.', 'Omuz, pazu, kol boyu'],
+          ['Göğüs & bel', 'Düğmeler kapalıyken göğüste "X" kırışıklığı olmamalı; yırtmaç açılıyorsa kalça/bel bolluğu yetersizdir.', 'Göğüs, bel, kalça'],
+          ['Boy', 'Ceket boyu popoyu örtmeli, kol boyunda gömlek manşeti 1–1,5 cm görünmelidir.', 'Ürün boyu, kol boyu']
+        ],
+        general: [['Genel', 'Seçili modele özel kontrol listesi için önce kalıbı çizin; genel prova adımlarını uygulayın.', '']]
+      }[kind];
+      document.getElementById('fitguide-body').innerHTML = `
+        <p class="text-slate-300">Bu rehber genel prova uygulamasıdır; hesaplanan değerler başlangıçtır, vücudunuza kesin oturması için prova şarttır.</p>
+        <ol class="list-decimal pl-5 space-y-1 text-slate-300">${common.map(c => `<li>${escXml(c)}</li>`).join('')}</ol>
+        <table class="w-full text-left border-collapse mt-2">
+          <thead><tr class="bg-slate-800 text-slate-400 text-[10px] uppercase"><th class="py-1.5 px-2">Neye bakılır</th><th class="py-1.5 px-2">Ne görmelisiniz</th><th class="py-1.5 px-2">Etkileyen ölçü</th></tr></thead>
+          <tbody>${checks.map(r => `<tr class="border-b border-slate-800 align-top"><td class="py-1.5 px-2 text-white font-medium">${escXml(r[0])}</td><td class="py-1.5 px-2 text-slate-300">${escXml(r[1])}</td><td class="py-1.5 px-2 text-sky-300">${escXml(r[2])}</td></tr>`).join('')}</tbody>
+        </table>`;
+      document.getElementById('fitguide-modal').classList.remove('hidden');
     }
 
     window.addEventListener('resize', resizeCAD);
@@ -7135,6 +7379,10 @@
       renderMeasurePlatform();
       renderSizeButtons();
       applySizePreset(58);
+      syncInputsFromCAD();
+      refreshStartSizeSelect();
+      refreshProfileList();
+      renderMeasureWarnings();
       resizeCAD();
       if (restoreAutosave()) showToast('Son çalışmanız otomatik olarak geri yüklendi. (Yeni proje için üstteki "Yeni" düğmesi)', 'info');
       fitCAD();
