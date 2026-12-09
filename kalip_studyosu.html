@@ -1119,7 +1119,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         { id: 'hood', label: 'Kapüşon', choices: [['no', 'Kapüşonsuz (Hakim Yaka)'], ['yes', 'Kapüşonlu']], def: 'no' }
       ],
       pants: [
-        { id: 'leg', label: 'Paça Modeli', choices: [['straight', 'Klasik Düz'], ['slim', 'Dar (Slim)'], ['wide', 'Bol (Wide Leg)'], ['flare', 'İspanyol (Bootcut)']], def: 'straight' },
+        { id: 'leg', label: 'Paça Modeli', choices: [['straight', 'Normal (Klasik Düz)'], ['slim', 'Dar Paça (Slim)'], ['wide', 'Geniş Paça (Wide Leg)'], ['flare', 'İspanyol (Bootcut)']], def: 'straight' },
         { id: 'front', label: 'Ön', choices: [['flat', 'Pilisiz'], ['pleat', 'Tek Pili']], def: 'flat' },
         { id: 'pockets', label: 'Ön Cep', choices: [['slant', 'Çapraz Yan Cep'], ['side', 'Yan Dikiş Cebi'], ['jeans', 'Kot (J) Cep + Saat Cebi'], ['cargo', 'Kargo (Körüklü Yan Cep)']], def: 'slant' },
         { id: 'hem', label: 'Paça Bitimi', choices: [['plain', 'Düz Baskı'], ['turnup', 'Duble Paça (4 cm)']], def: 'plain' },
@@ -3783,7 +3783,11 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const kneeY = shortLeg ? len : crotchDepth + (len - crotchDepth) * 0.45;
       // Paça modeli: dar / bol / İspanyol (diz dar, paça geniş); jogger daralır, tayt bileğe oturur
       const legAdj = legOpt === 'slim' ? (child ? -1 : -1.5) : (legOpt === 'wide' ? (child ? 2 : 3) : 0);
-      const hemHalfBase = (child ? Math.max(6.5, qHip * 0.46) : (men ? 11.0 : 10.0)) + legAdj;
+      // Erkek klasik pantolon: paça çevresi doğrudan hedeflenir (dar ≈ 37, normal ≈ 43, geniş ≈ 50 cm; bedenle hafif artar)
+      const menTrouser = men && !child && !isShorts && !elastic && !legging;
+      const hemHalfBase = menTrouser
+        ? ({ slim: 6.9, wide: 10.0 }[legOpt] ?? 8.2) + (m.bust - 100) * 0.03
+        : (child ? Math.max(6.5, qHip * 0.46) : (men ? 11.0 : 10.0)) + legAdj;
       let hemHalf = Number((elastic && cuffOpt !== 'plain' ? hemHalfBase * 0.82 : hemHalfBase).toFixed(1));
       let fKneeExtra = shortLeg ? 2.5 : 1;
       const flared = legOpt === 'flare' && !elastic;
@@ -5434,6 +5438,15 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         const d = bottom - top;
         const easedSkirt = !!sb && /Büzgülü|Pileli/.test(sb.name);
         add(d >= -1.5 && (easedSkirt || d <= 3), 'Bel Dikişi (Üst / Alt)', `${top.toFixed(1)} / ${bottom.toFixed(1)} cm${easedSkirt ? ' (etek büzülür)' : ''}`);
+      }
+      // Pantolon paça çevresi (bir bacak: ön + arka genişlik, kesim değil bitmiş ölçü)
+      {
+        const fp = get('front_pants'), bp = get('back_pants');
+        if (fp && bp && !(fp.meta && fp.meta.shortLeg)) {
+          const yH = Math.max(...fp.nodes.map(n => n.y)) - 0.05;
+          const wf = polyWidthAt(fp, yH), wb = polyWidthAt(bp, yH);
+          if (wf !== null && wb !== null) add(true, 'Paça Çevresi', `${(wf + wb).toFixed(1)} cm`);
+        }
       }
       // Giysinin GERÇEK bolluğu: kalıptan ölçülen çevre − vücut ölçüsü (girilen "Ek Bolluk" değeri değil)
       if (back && front && back.meta && front.meta) {
