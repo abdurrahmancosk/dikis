@@ -2810,7 +2810,7 @@
 
       // 7. Çift parça kol
       const jacketArmhole = getEdgeLength(back, 2) + getEdgeLength(sideBody, 0) + getEdgeLength(front, frontEdges.armhole);
-      const sleeves = buildTwoPieceSleeve(mJacket, rnd1(facing.x + facingW + 12), { armhole: jacketArmhole, capEase: isCoat ? 3.5 : 3.0, hemEase: isCoat ? 13 : 11 });
+      const sleeves = buildTwoPieceSleeve(mJacket, rnd1(facing.x + facingW + 12), { armhole: jacketArmhole, capEase: isCoat ? 5.0 : 4.5, hemEase: isCoat ? 13 : 11 });
       const allJ = [back, sideBody, front, facing, ...collarPieces, ...pocketPieces, ...sleeves];
 
       const liningMode = document.getElementById('opt-lining-mode')?.value || 'lined';
@@ -5303,7 +5303,7 @@
         const fe = jf.edges || { armhole: 4, side: [5, 6] };
         const jArm = L(jb, 2) + L(js, 0) + L(jf, fe.armhole);
         const d = S(ts, [6, 0]) + L(us, 0) - jArm;
-        add(d >= 2 && d <= 4.5, 'Ceket Kol Yedirme', `${d.toFixed(1)} cm (hedef 2…4.5)`);
+        add(d >= 3.5 && d <= 6, 'Ceket Kol Yedirme', `${d.toFixed(1)} cm (hedef 3.5…6)`);
         diffCheck('Arka / Yan Parça Dikişi', L(jb, 3) + L(jb, 4), L(js, 4) + L(js, 5), 0.6);
         diffCheck('Ön / Yan Parça Dikişi', S(jf, fe.side), L(js, 1) + L(js, 2), 0.6);
       }
