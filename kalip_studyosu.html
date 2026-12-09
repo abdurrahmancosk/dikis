@@ -13,6 +13,16 @@
        çizim alanı ekrandan taşıyor ve "Sığdır" parçaları ekran dışında bırakıyordu). Yazdırmada serbest. */
     /* Geniş ekranda sayfa görünüme sabit (paneller kendi içinde kayar); dar ekranda sayfa normal kayar */
     @media screen and (min-width: 1024px) { body { height: 100vh; height: 100dvh; overflow: hidden; } }
+    .stepper { display:flex; align-items:center; gap:4px; padding:5px 12px; background:#0b1220; border-bottom:1px solid #1e293b; overflow-x:auto; scrollbar-width:none; }
+    .stepper::-webkit-scrollbar { display:none; }
+    .step { display:flex; align-items:center; gap:6px; padding:3px 10px 3px 4px; border-radius:999px; font-size:11px; color:#94a3b8; background:transparent; border:1px solid transparent; white-space:nowrap; cursor:pointer; flex-shrink:0; }
+    .step:hover { color:#e2e8f0; background:#1e293b; }
+    .step .n { width:18px; height:18px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; background:#1e293b; color:#cbd5e1; }
+    .step.on { color:#fff; border-color:#0ea5e9; background:rgba(14,165,233,.12); }
+    .step.on .n { background:#0ea5e9; color:#fff; }
+    .step-sep { color:#334155; font-size:11px; flex-shrink:0; }
+    .qa-ok { color:#34d399; } .qa-warn { color:#fbbf24; }
+    .qa-flash { box-shadow: 0 0 0 2px rgba(16,185,129,.55); border-radius:8px; transition: box-shadow .3s; }
     .tabnav { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
     .tabnav::-webkit-scrollbar { display: none; }
     .tabnav .tab-btn { white-space: nowrap; flex-shrink: 0; }
@@ -132,6 +142,14 @@
       </label>
     </div>
   </header>
+
+  <!-- ADIM ŞERİDİ -->
+  <div class="stepper no-print" id="stepper" role="navigation" aria-label="Çalışma adımları">
+    <button class="step" id="step-1" onclick="goStep(1)"><span class="n">1</span>Ölçü</button><span class="step-sep">›</span>
+    <button class="step" id="step-2" onclick="goStep(2)"><span class="n">2</span>Model & Düzenleme</button><span class="step-sep">›</span>
+    <button class="step" id="step-3" onclick="goStep(3)"><span class="n">3</span><span id="step-3-label">Kontrol</span></button><span class="step-sep">›</span>
+    <button class="step" id="step-4" onclick="goStep(4)"><span class="n">4</span>Çıktı & Pafta</button>
+  </div>
 
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -408,7 +426,7 @@
         </div>
         <!-- Upper Body Cut Quick Toggle (Dar / Klasik / Geniş Kesim) -->
         <div class="space-y-1 pt-0.5">
-          <label class="text-[10px] text-slate-400 block">Üst Beden Kesim Tipi</label>
+          <label class="text-[10px] text-slate-400 block">Rahatlık (Bolluk): Dar · Klasik · Geniş</label>
           <div class="grid grid-cols-3 gap-1 bg-slate-800 p-0.5 rounded-lg border border-slate-700 text-[10px]">
             <button onclick="setUpperCut('slim')" id="cut-btn-slim" class="py-1 rounded text-slate-300 hover:text-white font-medium transition">Dar Kesim</button>
             <button onclick="setUpperCut('regular')" id="cut-btn-regular" class="py-1 rounded bg-sky-600 text-white font-semibold transition">Klasik</button>
@@ -535,8 +553,10 @@
             <input type="number" id="m-length" value="62" min="25" max="180" step="0.5" oninput="onMeasurementInput()" class="w-full mt-0.5 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white mono" />
           </div>
           <div>
-            <label class="text-[11px] text-slate-400 block" title="4 = standart. Temel bedende toplam göğüs bolluğu; diğer modellerde (gömlek, ceket, sweat…) model standardına eklenen/çıkarılan fark.">Ek Bolluk Payı (cm)</label>
+            <label class="text-[11px] text-slate-400 block" title="4 = standart. Temel bedende toplam göğüs bolluğu; diğer modellerde (gömlek, ceket, sweat…) model standardına eklenen/çıkarılan fark.">Bolluk ince ayarı (cm)</label>
             <input type="number" id="m-ease" value="4" min="-6" max="20" step="0.5" oninput="onMeasurementInput()" class="w-full mt-0.5 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white mono" />
+            <span class="text-[10px] text-slate-500 block mt-0.5">Bilmiyorsanız 4'te bırakın; rahatlığı CAD ekranındaki Dar / Klasik / Geniş Kesim ile seçin.</span>
+            <span id="ease-hint" class="text-[10px] text-sky-400 block"></span>
           </div>
         </div>
       </div>
@@ -678,6 +698,7 @@
           <button onclick="zoomCAD(0.83)" class="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300" title="Uzaklaştır"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
           <button onclick="fitCAD()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs" title="Ekrana Sığdır (F)">Sığdır</button>
           <button onclick="arrangePiecesNow()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs" title="Parçaları çakışmadan yeniden diz">Yerleştir</button>
+          <button id="qa-badge" onclick="goStep(3)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs qa-ok" title="Dikiş & uyum kontrolü — ayrıntı için tıklayın">✓ Kontrol</button>
         </div>
       </div>
 
@@ -710,7 +731,7 @@
         </div>
       </div>
 
-      <div class="border-t border-slate-800 pt-3">
+      <div class="border-t border-slate-800 pt-3" id="qa-section">
         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
           <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
           <span>Dikiş & Uyum Kontrolü (QA)</span>
@@ -1580,6 +1601,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           btn.classList.add('text-slate-300');
         }
       });
+      updateStepper();
       try { document.getElementById(`tab-btn-${tab}`).scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* eski tarayıcı */ }
       if (tab === 'cad') { resizeCAD(); renderAllCAD(); }
       if (tab === 'export') { renderExportPreview(); }
@@ -5518,9 +5540,38 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
           <span class="mono text-right ${c.ok ? 'text-emerald-400' : 'text-amber-300'}">${c.val}</span>
         </div>
       `).join('');
+      const bad = checks.filter(c => !c.ok);
+      const badge = document.getElementById('qa-badge');
+      if (badge) {
+        badge.textContent = bad.length ? `⚠ ${bad.length} uyarı` : '✓ Kontrol';
+        badge.classList.toggle('qa-warn', bad.length > 0);
+        badge.classList.toggle('qa-ok', bad.length === 0);
+        badge.title = bad.length ? bad.map(c => `${c.label}: ${c.val}`).join('\n') : 'Tüm dikiş ve uyum kontrolleri geçti';
+      }
+      const lab = document.getElementById('step-3-label');
+      if (lab) lab.textContent = bad.length ? `Kontrol (${bad.length} uyarı)` : 'Kontrol ✓';
+      const easeRow = checks.find(c => c.label === 'Giysi Bolluğu');
+      const hint = document.getElementById('ease-hint');
+      if (hint) hint.textContent = easeRow ? `Şu an kalıpta gerçek bolluk: ${easeRow.val}` : '';
     }
 
-
+    // Adım şeridi: 1 Ölçü · 2 Model · 3 Kontrol · 4 Çıktı
+    function goStep(n) {
+      if (n === 1) switchTab('measure');
+      else if (n === 2) switchTab('cad');
+      else if (n === 4) switchTab('export');
+      else {
+        switchTab('cad');
+        setTimeout(() => {
+          const sec = document.getElementById('qa-section');
+          if (sec) { sec.scrollIntoView({ behavior: 'smooth', block: 'center' }); sec.classList.add('qa-flash'); setTimeout(() => sec.classList.remove('qa-flash'), 1600); }
+        }, 120);
+      }
+    }
+    function updateStepper() {
+      const on = { measure: 1, cad: 2, export: 4 }[state.activeTab] || 0;
+      for (let i = 1; i <= 4; i++) document.getElementById('step-' + i)?.classList.toggle('on', i === on);
+    }
 
     // Kalıp doğrulama raporu: seçili beden grubundaki tüm bedenlerde tüm modeller üretilip dikiş uyumu kontrol edilir
     function runPatternAudit() {
@@ -6808,6 +6859,11 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
 
     function printTiled1to1() {
       if (!state.pieces.length) { showToast('Yazdırılacak kalıp yok.', 'warn'); return; }
+      if (!sessionStorage.getItem('kalipTestKaresi')) {
+        const ok = confirm('Yazdırmadan önce:\n\n1) Yazdır penceresinde ÖLÇEK "%100 / Gerçek Boyut" olmalı ("Sayfaya sığdır" KAPALI).\n2) İlk sayfanın sol altındaki 5 × 5 cm kontrol karesini cetvelle ölçün. 5 cm değilse kalıp yanlış boyuttadır; ayarı düzeltip yeniden yazdırın.\n\nDevam edilsin mi?');
+        if (!ok) return;
+        sessionStorage.setItem('kalipTestKaresi', '1');
+      }
       const paperKey = document.getElementById('export-paper').value;
       const tl = getPrintTiles(paperKey);
       const { paper, pw, ph, cols, rows, b } = tl;
@@ -7464,7 +7520,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       renderSizeButtons();
       applySizePreset(58);
       syncInputsFromCAD();
-      refreshStartSizeSelect();
+      refreshStartSizeSelect(); updateStepper();
       refreshProfileList();
       renderMeasureWarnings();
       resizeCAD();
