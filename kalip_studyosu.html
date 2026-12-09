@@ -3241,7 +3241,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         waistCircForBand = 2 * (getEdgeLength(back, 0) + getEdgeLength(front, 0) - dBack - dFront);
       } else if (model === 'half' || model === 'circle') {
         const full = model === 'circle';
-        const waistC = elastic ? Math.max(m.rawWaist + 1, m.rawHip + 5) : (so.waistCirc ?? m.waist + 1);
+        const waistC = elastic ? Math.max(m.rawWaist + 1, m.rawHip + 5) : (so.waistCirc ?? m.waist + 2.5);
         const r = waistC / (full ? 2 * Math.PI : Math.PI);
         const phi = full ? Math.PI / 2 : Math.PI / 4;
         const R = r + len;
