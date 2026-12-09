@@ -549,6 +549,11 @@
             <label class="text-[11px] text-slate-400 block">Baskı/Kıvırma (cm)</label>
             <input type="number" id="m-hem" value="3.0" min="0" max="8" step="0.5" oninput="onMeasurementInput()" class="w-full mt-0.5 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white mono" />
           </div>
+          <div id="leghem-wrap" class="col-span-2 hidden">
+            <label class="text-[11px] text-slate-400 block">Paça Çevresi (cm) <span class="text-slate-500">— boş bırakırsanız model varsayılanı</span></label>
+            <input type="number" id="m-legHem" value="" placeholder="örn. 43" min="26" max="80" step="0.5" oninput="onMeasurementInput()" class="w-full mt-0.5 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white mono" />
+            <span class="text-[10px] text-slate-500 block mt-0.5">Bir bacağın paça ağzının tüm çevresi (düz ölçü × 2). Dar ≈ 36–38, normal ≈ 40–44, geniş ≈ 48–52.</span>
+          </div>
         </div>
         <div class="space-y-1.5 pt-1">
           <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
@@ -1202,6 +1207,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       if (!panel) return;
       const t = currentType();
       const defs = MODEL_OPTIONS[t] || [];
+      const lhw = document.getElementById('leghem-wrap');
+      if (lhw) lhw.classList.toggle('hidden', !['pants', 'jumpsuit'].includes(t));
       panel.innerHTML = defs.length
         ? defs.map(o => `
           <div>
@@ -1626,7 +1633,8 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         fitDelta: fitDelta,
         adj: Object.fromEntries(ADJ_FIELDS.map(f => [f, over.adj?.[f] ?? numVal('adj-' + f, 0)])),
         seam: v('seam', fab.seamAllowance),
-        hem: v('hem', 3.0)
+        hem: v('hem', 3.0),
+        legHemCirc: Math.max(0, numVal('m-legHem', 0))
       };
     }
 
@@ -3755,6 +3763,27 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     }
 
     function buildPantsPieces(m, isShorts = false, opts = {}) {
+      // Kullanıcı paça çevresi girdiyse: paça yarı genişliği, ölçülen çevre hedefe eşitlenene dek ayarlanır
+      // Erkek klasik pantolonda girilmediyse de model hedefi (dar 38 / normal 43 / geniş 50 / bootcut 52) her bedende sabit tutulur
+      const autoHem = (isMenSystem() && !isChildSystem() && !isShorts && !opts.legging && !opts.elastic)
+        ? ({ slim: 38, wide: 50, flare: 52 }[opts.leg || MO('leg') || 'straight'] ?? 43) : 0;
+      const hemGoal = m.legHemCirc > 0 ? m.legHemCirc : autoHem;
+      if (hemGoal > 0 && opts.hemHalfOverride === undefined && !isShorts && !opts.legging && !opts.elastic) {
+        const target = Math.min(80, Math.max(26, hemGoal));
+        let h = (target - 8) / 4, ps;
+        for (let it = 0; it < 4; it++) {
+          ps = buildPantsPieces(m, isShorts, { ...opts, hemHalfOverride: h });
+          const fp = ps.find(p => p.id === 'front_pants'), bp = ps.find(p => p.id === 'back_pants');
+          if (!fp || !bp) break;
+          const yH = Math.max(...fp.nodes.map(n => n.y)) - 0.05;
+          const wf = polyWidthAt(fp, yH), wb = polyWidthAt(bp, yH);
+          if (wf === null || wb === null) break;
+          const err = target - (wf + wb);
+          if (Math.abs(err) < 0.15) break;
+          h = Math.max(3, h + err / 4);
+        }
+        return ps;
+      }
       const men = isMenSystem();
       const child = isChildSystem();
       const adj = m.adj || {};
@@ -3783,10 +3812,10 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const kneeY = shortLeg ? len : crotchDepth + (len - crotchDepth) * 0.45;
       // Paça modeli: dar / bol / İspanyol (diz dar, paça geniş); jogger daralır, tayt bileğe oturur
       const legAdj = legOpt === 'slim' ? (child ? -1 : -1.5) : (legOpt === 'wide' ? (child ? 2 : 3) : 0);
-      // Erkek klasik pantolon: paça çevresi doğrudan hedeflenir (dar ≈ 37, normal ≈ 43, geniş ≈ 50 cm; bedenle hafif artar)
+      // Erkek klasik pantolon: paça çevresi doğrudan hedeflenir (dar ≈ 38, normal ≈ 43, geniş ≈ 50 cm; her bedende sabit — bilek bedenle büyümez)
       const menTrouser = men && !child && !isShorts && !elastic && !legging;
       const hemHalfBase = menTrouser
-        ? ({ slim: 6.9, wide: 10.0 }[legOpt] ?? 8.2) + (m.bust - 100) * 0.03
+        ? ({ slim: 7.4, wide: 10.5 }[legOpt] ?? 8.7)
         : (child ? Math.max(6.5, qHip * 0.46) : (men ? 11.0 : 10.0)) + legAdj;
       let hemHalf = Number((elastic && cuffOpt !== 'plain' ? hemHalfBase * 0.82 : hemHalfBase).toFixed(1));
       let fKneeExtra = shortLeg ? 2.5 : 1;
@@ -3797,6 +3826,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         hemHalf = rnd1((legLenOpt === 'bike' ? thighC * 0.92 : (legLenOpt === 'capri' ? kneeC * 0.95 : ankleC)) / 4);
         fKneeExtra = legLenOpt === 'bike' ? 0.5 : Math.max(0.5, kneeC / 4 - hemHalf);
       }
+      if (opts.hemHalfOverride !== undefined) hemHalf = rnd1(opts.hemHalfOverride);
 
       // Ütü hattı: ön ağ hattı genişliğinin (yan dikiş ↔ ağ ucu) tam ortası
       const frontX = (crotchExt + qHip) / 2;
@@ -5305,7 +5335,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     let gradedCache = { key: '', sets: [] };
     const GRADE_FIELDS = ['bust', 'waist', 'hip', 'backLen', 'shoulder', 'sleeveLen', 'length', 'neck', 'bicep', 'wrist', 'rise', 'outseam'];
     function getGradedSets() {
-      const ids = ['pattern-type', 'style-fit', 'opt-welt-type', 'opt-lining-mode', 'm-ease', 'm-seam', 'm-hem', ...GRADE_FIELDS.map(f => 'm-' + f), ...ADJ_FIELDS.map(f => 'adj-' + f)];
+      const ids = ['pattern-type', 'style-fit', 'opt-welt-type', 'opt-lining-mode', 'm-ease', 'm-seam', 'm-hem', 'm-legHem', ...GRADE_FIELDS.map(f => 'm-' + f), ...ADJ_FIELDS.map(f => 'adj-' + f)];
       const chk = ['opt-fly-type', 'opt-front-pocket'].map(id => document.getElementById(id)?.checked);
       const key = [currentSizeGroup, currentSizeKey, state.fabricId, JSON.stringify(state.modelOpts), ...ids.map(id => document.getElementById(id)?.value), ...chk].join('|');
       if (gradedCache.key === key) return gradedCache.sets;
@@ -6877,7 +6907,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     // =========================================================================
     // PROJECT SAVE / LOAD
     // =========================================================================
-    const SETTINGS_IDS = ['pattern-type', 'style-fit', 'opt-welt-type', 'opt-lining-mode', 'm-bust', 'm-waist', 'm-hip', 'm-backLen', 'm-shoulder', 'm-sleeveLen', 'm-length', 'm-ease', 'm-neck', 'm-bicep', 'm-wrist', 'm-rise', 'm-outseam', 'm-seam', 'm-hem', 'hw-height', 'hw-weight', 'adj-shoulder', 'adj-roundback', 'adj-bust', 'adj-belly', 'adj-seat'];
+    const SETTINGS_IDS = ['pattern-type', 'style-fit', 'opt-welt-type', 'opt-lining-mode', 'm-bust', 'm-waist', 'm-hip', 'm-backLen', 'm-shoulder', 'm-sleeveLen', 'm-length', 'm-ease', 'm-neck', 'm-bicep', 'm-wrist', 'm-rise', 'm-outseam', 'm-seam', 'm-hem', 'm-legHem', 'hw-height', 'hw-weight', 'adj-shoulder', 'adj-roundback', 'adj-bust', 'adj-belly', 'adj-seat'];
     const SETTINGS_CHECKS = ['opt-show-seam', 'opt-show-dims', 'opt-show-grain', 'opt-snap-grid', 'opt-show-markings', 'opt-show-grading', 'opt-fly-type', 'opt-front-pocket', 'opt-skip-empty'];
     const AUTOSAVE_KEY = 'kalipstudyo_autosave_v3';
 
@@ -6960,6 +6990,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       renderModelOptions();
       document.getElementById('m-ease').value = 4;
       document.getElementById('m-hem').value = 3;
+      document.getElementById('m-legHem').value = '';
       syncCutButtons();
       setSizeGroup('men');
       setTimeout(fitCAD, 30);
