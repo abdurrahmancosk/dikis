@@ -2591,7 +2591,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
     function buildJacketPieces(m, isCoat = false) {
       // Terzi ceket/kaban kalıbı: arka, yan parça, ön (yaka tipine göre klapa veya kapalı ön), pervaz,
       // yaka parçaları (kertik/sivri/şal/hakim/kapüşon), cepler, çift parça kol ve astar
-      const mJacket = { ...m, ease: garmentEase(m, isCoat ? 16 : 10) };
+      const mJacket = { ...m, ease: garmentEase(m, isCoat ? 16 : 7.6) };
       const men = isMenSystem();
       const child = isChildSystem();
       const collarType = MO('collar') || 'notched';
