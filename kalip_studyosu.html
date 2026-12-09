@@ -3793,7 +3793,7 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
       const legOpt = opts.leg || MO('leg') || 'straight';
       const qHip = (m.hip + m.ease) / 4;
       // Lastikli belde (jogger/tayt) bel kalçadan geçebilmeli; tulumda bel üst bedene eşitlenir
-      const qWaist = elastic ? qHip - 0.5 : (opts.waistCirc ? opts.waistCirc / 4 : m.waist / 4 + (child ? 0.8 : 1.0));
+      const qWaist = elastic ? qHip - 0.5 : (opts.waistCirc ? opts.waistCirc / 4 : m.waist / 4 + (child ? (currentSizeGroup === 'girls' ? 1.0 : 0.8) : (men ? 1.0 : 1.35)));
       // Oturuş yüksekliği ölçüsünden ağ derinliği: + oturuş bolluğu − kemer yüksekliği
       const bodyRise = m.rise;
       const waistBandH = jumpsuit ? 0 : (child ? 3.0 : 4.0);
