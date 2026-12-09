@@ -1172,17 +1172,20 @@
       54: { label: '54', bust: 132, waist: 114, hip: 140, backLen: 45, shoulder: 16.5, sleeveLen: 63.5, length: 70 }
     };
 
+    // Erkek: beden = göğüs çevresi / 2 (Avrupa konfeksiyon kuralı), göğüs ve bel 4 cm adımla (EN 13402).
+    // Bel: 46–52 bedenlerde göğüs − 12 (EN 13402 "drop −12", Baur tablosu 48/50 ile uyumlu); 54'ten itibaren fark beden başına 1 cm daralır
+    // (üreticiler 54+ bedenlerde birbirinden ayrışır; bu aralık TAHMİNDİR, kendi ölçünüzü "Özel Ölçü" ile girin). Kalça = göğüs + 4.
     const SIZE_PRESETS_MEN = {
-      46: { label: '46 (S)', bust: 92, waist: 80, hip: 94, backLen: 43, shoulder: 14.5, sleeveLen: 62, length: 70 },
-      48: { label: '48 (M)', bust: 96, waist: 84, hip: 98, backLen: 44, shoulder: 15.0, sleeveLen: 63, length: 71 },
-      50: { label: '50 (M/L)', bust: 100, waist: 88, hip: 102, backLen: 44.5, shoulder: 15.5, sleeveLen: 63.5, length: 72 },
-      52: { label: '52 (L)', bust: 104, waist: 94, hip: 106, backLen: 45, shoulder: 16.0, sleeveLen: 64, length: 73 },
-      54: { label: '54 (XL)', bust: 110, waist: 100, hip: 110, backLen: 45.5, shoulder: 16.5, sleeveLen: 64.5, length: 74 },
-      56: { label: '56 (2XL)', bust: 116, waist: 106, hip: 115, backLen: 46, shoulder: 17.0, sleeveLen: 65, length: 75 },
-      58: { label: '58 (3XL)', bust: 122, waist: 112, hip: 120, backLen: 46.5, shoulder: 17.5, sleeveLen: 65.5, length: 76 },
-      60: { label: '60 (4XL)', bust: 128, waist: 118, hip: 125, backLen: 47, shoulder: 18.0, sleeveLen: 66, length: 77 },
-      62: { label: '62 (5XL)', bust: 134, waist: 124, hip: 130, backLen: 47.5, shoulder: 18.5, sleeveLen: 66.5, length: 78 },
-      64: { label: '64 (6XL)', bust: 140, waist: 130, hip: 135, backLen: 48, shoulder: 19.0, sleeveLen: 67, length: 79 }
+      46: { label: '46 (S)', bust: 92, waist: 80, hip: 96, backLen: 43, shoulder: 14.5, sleeveLen: 62, length: 70 },
+      48: { label: '48 (M)', bust: 96, waist: 84, hip: 100, backLen: 44, shoulder: 15.0, sleeveLen: 63, length: 71 },
+      50: { label: '50 (M/L)', bust: 100, waist: 88, hip: 104, backLen: 44.5, shoulder: 15.5, sleeveLen: 63.5, length: 72 },
+      52: { label: '52 (L)', bust: 104, waist: 92, hip: 108, backLen: 45, shoulder: 16.0, sleeveLen: 64, length: 73 },
+      54: { label: '54 (XL)', bust: 108, waist: 97, hip: 112, backLen: 45.5, shoulder: 16.5, sleeveLen: 64.5, length: 74 },
+      56: { label: '56 (2XL)', bust: 112, waist: 102, hip: 116, backLen: 46, shoulder: 17.0, sleeveLen: 65, length: 75 },
+      58: { label: '58 (3XL)', bust: 116, waist: 107, hip: 120, backLen: 46.5, shoulder: 17.5, sleeveLen: 65.5, length: 76 },
+      60: { label: '60 (4XL)', bust: 120, waist: 112, hip: 124, backLen: 47, shoulder: 18.0, sleeveLen: 66, length: 77 },
+      62: { label: '62 (5XL)', bust: 124, waist: 117, hip: 128, backLen: 47.5, shoulder: 18.5, sleeveLen: 66.5, length: 78 },
+      64: { label: '64 (6XL)', bust: 128, waist: 122, hip: 132, backLen: 48, shoulder: 19.0, sleeveLen: 67, length: 79 }
     };
     const SIZE_PRESETS_BOYS = {
       4:  { label: '4 Yaş',  bust: 56, waist: 53, hip: 59, backLen: 25.0, shoulder: 8.5,  sleeveLen: 36, length: 42 },
@@ -1204,7 +1207,7 @@
 
     // [boyun, pazu, bilek, oturuş yüksekliği, pantolon dış boy]
     const PRESET_EXTRA = {
-      men:   { 46: [38, 30, 17, 26, 103], 48: [39, 31, 17.5, 26.5, 104], 50: [40, 32, 17.5, 26.5, 105], 52: [41, 33, 18, 27, 106], 54: [42, 34.5, 18.5, 27.5, 106.5], 56: [43, 36, 19, 28.5, 107], 58: [44.5, 37.5, 19.5, 29, 107.5], 60: [45.5, 39, 20, 29.5, 108], 62: [46.5, 40.5, 20.5, 30, 108.5], 64: [47.5, 42, 21, 30.5, 109] },
+      men:   { 46: [38, 30, 17, 26, 103], 48: [39, 31, 17.5, 26.5, 104], 50: [40, 32.5, 17.5, 26.5, 105], 52: [41, 33.5, 18, 27, 106], 54: [42, 35, 18.5, 27.5, 106.5], 56: [43, 36, 19, 28.5, 107], 58: [44, 37, 19.5, 29, 107.5], 60: [45, 38.5, 20, 29.5, 108], 62: [46, 39.5, 20.5, 30, 108.5], 64: [47, 41, 21, 30.5, 109] },
       women: { 36: [34, 26, 15, 26, 102], 38: [35, 27, 15.5, 26.5, 103], 40: [36, 28, 15.5, 27, 104], 42: [37, 29, 16, 27, 104.5], 44: [38, 30.5, 16.5, 28, 105], 46: [39, 32, 17, 28.5, 105.5], 48: [40, 33.5, 17.5, 29, 106], 50: [41, 35, 18, 29.5, 106], 52: [42, 36.5, 18.5, 30, 106.5], 54: [43, 38, 19, 31, 107] },
       boys:  { 4: [27, 17.5, 12, 17.5, 60], 6: [28, 18.5, 12.5, 18, 68], 8: [29.5, 20, 13, 19.5, 77], 10: [31, 21.5, 14, 20.5, 85], 12: [32.5, 23, 14.5, 22, 93], 14: [34.5, 25, 15.5, 23.5, 100] },
       girls: { 4: [26.5, 17.5, 11.5, 17.5, 59], 6: [27.5, 18.5, 12, 18, 67], 8: [29, 19.5, 12.5, 19.5, 76], 10: [30.5, 21, 13.5, 20.5, 84], 12: [32, 22.5, 14, 22, 92], 14: [33, 24.5, 14.5, 23.5, 98] }
